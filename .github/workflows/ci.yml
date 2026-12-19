@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container:
+      image: swipl:latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verify zero undefined predicates with autoloading disabled
+        run: |
+          swipl -Dautoload=false --on-error=status --on-warning=status -g "use_module(prolog/paymos), use_module(library(check)), check" -t halt
+
+      - name: Run PLUnit conformance and security test suite with autoloading disabled
+        run: swipl -Dautoload=false --on-error=status --on-warning=status -g "run_tests" -t halt tests/paymos_tests.plt
+
+      - name: Verify local SWI-Prolog pack installation and module load
+        run: |
+          swipl pack install -y .
+          cd /tmp
+          swipl -Dautoload=false --on-error=status --on-warning=status -g "use_module(library(paymos)), paymos_base_url('https://api.paymos.io'), writeln(ok)" -t halt

@@ -1,0 +1,6 @@
+*.qlf
+status.db
+*.swp
+*~
+.DS_Store
+Thumbs.db
